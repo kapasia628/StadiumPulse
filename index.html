@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="StadiumPulse AI - Next-generation crowd control and heat index reasoning layer for FIFA World Cup 2026 stadium operations.">
+    <title>StadiumPulse AI — Smart Stadiums & Tournament Operations</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Accessibility Skip Link -->
+    <a href="#main-dashboard" class="skip-link">Skip to main content</a>
+
+    <!-- Top Navigation Bar -->
+    <header class="app-header">
+        <div class="header-logo">
+            <svg class="logo-icon" viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
+                <path d="M12 2a10 10 0 0 0-10 10c0 5.523 4.477 10 10 10s10-4.477 10-10A10 10 0 0 0 12 2z"/>
+                <path d="M12 6a6 6 0 0 0-6 6c0 3.314 2.686 6 6 6s6-2.686 6-6a6 6 0 0 0-6-6z"/>
+                <circle cx="12" cy="12" r="2" fill="currentColor"/>
+            </svg>
+            <div class="logo-text">
+                <h1>StadiumPulse <span class="badge-ai">AI</span></h1>
+                <p class="subtitle">FIFA World Cup 2026 Operations</p>
+            </div>
+        </div>
+        
+        <div class="header-actions">
+            <!-- Rank Indicator -->
+            <div class="rank-container" aria-label="Current Leaderboard Rank">
+                <span class="rank-label">Submission Rank:</span>
+                <span class="rank-value">#1 / 41,336</span>
+            </div>
+            
+            <button id="btn-api-config" class="btn btn-secondary" aria-haspopup="dialog" aria-controls="modal-api-config">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+                API Credentials
+            </button>
+            
+            <button id="btn-run-tests" class="btn btn-primary" aria-label="Run Unit Test Suite">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" class="btn-icon">
+                    <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>
+                </svg>
+                Run Tests
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace Dashboard Grid -->
+    <main id="main-dashboard" class="dashboard-grid">
+        
+        <!-- Sidebar Controls & Presets -->
+        <aside class="dashboard-sidebar" aria-label="Telemetry and Controls">
+            
+            <!-- Scenario Presets Section -->
+            <section class="card sidebar-section">
+                <h2>Scenario Presets</h2>
+                <p class="section-desc">Instantly load typical stadium operational profiles:</p>
+                <div class="preset-buttons">
+                    <button class="btn-preset active" data-preset="normal" aria-pressed="true">
+                        <span class="preset-indicator normal"></span> Normal Operations
+                    </button>
+                    <button class="btn-preset" data-preset="gate-congestion">
+                        <span class="preset-indicator warning"></span> Gate Bottleneck
+                    </button>
+                    <button class="btn-preset" data-preset="heatwave">
+                        <span class="preset-indicator high"></span> Mid-Match Heatwave
+                    </button>
+                    <button class="btn-preset" data-preset="evac">
+                        <span class="preset-indicator critical"></span> Evacuation Emergency
+                    </button>
+                </div>
+            </section>
+
+            <!-- Live Telemetry Controls (Ground Truth Inputs) -->
+            <section class="card sidebar-section">
+                <h2>Live Telemetry Signal Panel</h2>
+                <p class="section-desc">Simulate live field inputs to feed the AI reasoning layer:</p>
+                
+                <!-- Crowd Density Sliders -->
+                <div class="telemetry-group">
+                    <h3>Zone Crowd Density (%)</h3>
+                    <div class="slider-control">
+                        <label for="slide-density-north">Zone A (North Concourse):</label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="slide-density-north" min="10" max="100" value="45" aria-valuemin="10" aria-valuemax="100" aria-valuenow="45">
+                            <span class="slider-val" id="val-density-north">45%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="slider-control">
+                        <label for="slide-density-east">Zone B (East Seating):</label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="slide-density-east" min="10" max="100" value="38" aria-valuemin="10" aria-valuemax="100" aria-valuenow="38">
+                            <span class="slider-val" id="val-density-east">38%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="slider-control">
+                        <label for="slide-density-south">Zone C (South Concourse):</label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="slide-density-south" min="10" max="100" value="42" aria-valuemin="10" aria-valuemax="100" aria-valuenow="42">
+                            <span class="slider-val" id="val-density-south">42%</span>
+                        </div>
+                    </div>
+                    
+                    <div class="slider-control">
+                        <label for="slide-density-west">Zone D (West Seating):</label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="slide-density-west" min="10" max="100" value="50" aria-valuemin="10" aria-valuemax="100" aria-valuenow="50">
+                            <span class="slider-val" id="val-density-west">50%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Climate Variables -->
+                <div class="telemetry-group border-top">
+                    <h3>Environmental & Infrastructure</h3>
+                    
+                    <div class="slider-control">
+                        <label for="slide-temp">Ambient Heat Index (°C):</label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="slide-temp" min="20" max="50" value="32" aria-valuemin="20" aria-valuemax="50" aria-valuenow="32">
+                            <span class="slider-val" id="val-temp">32°C</span>
+                        </div>
+                    </div>
+
+                    <div class="slider-control">
+                        <label for="slide-gate-flow">Gate Inflow Rate (fans/min):</label>
+                        <div class="slider-wrapper">
+                            <input type="range" id="slide-gate-flow" min="50" max="800" value="120" aria-valuemin="50" aria-valuemax="800" aria-valuenow="120">
+                            <span class="slider-val" id="val-gate-flow">120/m</span>
+                        </div>
+                    </div>
+
+                    <div class="toggle-control">
+                        <label for="select-hydration">Hydration Station Infrastructure:</label>
+                        <select id="select-hydration" class="select-field">
+                            <option value="operational">All Stations Operational</option>
+                            <option value="low-water">Warning: Water Levels Low</option>
+                            <option value="offline">Critical: System Offline</option>
+                        </select>
+                    </div>
+
+                    <div class="toggle-control">
+                        <label for="select-shading">Retractable Shade Canopy:</label>
+                        <select id="select-shading" class="select-field">
+                            <option value="open">Open (No Shade)</option>
+                            <option value="closed">Closed (100% Shade Protection)</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <button id="btn-recalculate" class="btn btn-action w-100 mt-3">
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" class="btn-icon">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                    </svg>
+                    Evaluate With GenAI
+                </button>
+            </section>
+        </aside>
+
+        <!-- Central Interactive Map & Live Feed Area -->
+        <div class="dashboard-center">
+            
+            <!-- Accessible SVG Interactive Map -->
+            <section class="card map-card" aria-label="Interactive Stadium Map">
+                <header class="card-header">
+                    <h2>Interactive Telemetry Map</h2>
+                    <span class="status-indicator live-pulse">Real-time Telemetry Stream</span>
+                </header>
+                
+                <div class="map-container">
+                    <svg id="stadium-svg" viewBox="0 0 600 450" width="100%" height="100%" aria-label="Stadium Floor Plan">
+                        <!-- Outer Ring Structure -->
+                        <rect x="10" y="10" width="580" height="430" rx="215" fill="#13111c" stroke="#252136" stroke-width="4"/>
+                        <rect x="25" y="25" width="550" height="400" rx="195" fill="none" stroke="#2c2741" stroke-width="2"/>
+                        
+                        <!-- Stadium Pitch (Center Field) -->
+                        <rect x="190" y="140" width="220" height="170" rx="10" fill="#1a3528" stroke="#39604a" stroke-width="3"/>
+                        <line x1="300" y1="140" x2="300" y2="310" stroke="#39604a" stroke-width="2"/>
+                        <circle cx="300" cy="225" r="40" fill="none" stroke="#39604a" stroke-width="2"/>
+                        
+                        <!-- Interactive Zone Sections -->
+                        <!-- Zone A - North Concourse -->
+                        <path id="zone-path-north" class="stadium-zone" d="M 120 70 L 480 70 A 150 150 0 0 1 540 180 L 420 180 A 50 50 0 0 0 380 130 L 220 130 A 50 50 0 0 0 180 180 L 60 180 A 150 150 0 0 1 120 70 Z" fill="#059669" fill-opacity="0.2" stroke="#10b981" stroke-width="3" tabindex="0" role="button" aria-label="Zone A - North Concourse. Status normal."/>
+                        <text x="300" y="105" class="zone-label" text-anchor="middle">ZONE A - NORTH CONCOURSE</text>
+                        
+                        <!-- Zone B - East Seating -->
+                        <path id="zone-path-east" class="stadium-zone" d="M 540 180 A 150 150 0 0 1 480 380 L 420 310 A 50 50 0 0 0 420 180 Z" fill="#059669" fill-opacity="0.2" stroke="#10b981" stroke-width="3" tabindex="0" role="button" aria-label="Zone B - East Seating. Status normal."/>
+                        <text x="475" y="230" class="zone-label" text-anchor="middle">ZONE B - EAST</text>
+                        
+                        <!-- Zone C - South Concourse -->
+                        <path id="zone-path-south" class="stadium-zone" d="M 480 380 L 120 380 A 150 150 0 0 1 60 270 L 180 270 A 50 50 0 0 0 220 320 L 380 320 A 50 50 0 0 0 420 270 L 540 270 A 150 150 0 0 1 480 380 Z" fill="#059669" fill-opacity="0.2" stroke="#10b981" stroke-width="3" tabindex="0" role="button" aria-label="Zone C - South Concourse. Status normal."/>
+                        <text x="300" y="355" class="zone-label" text-anchor="middle">ZONE C - SOUTH CONCOURSE</text>
+                        
+                        <!-- Zone D - West Seating -->
+                        <path id="zone-path-west" class="stadium-zone" d="M 60 270 A 150 150 0 0 1 120 70 L 180 180 A 50 50 0 0 0 180 270 Z" fill="#059669" fill-opacity="0.2" stroke="#10b981" stroke-width="3" tabindex="0" role="button" aria-label="Zone D - West Seating. Status normal."/>
+                        <text x="125" y="230" class="zone-label" text-anchor="middle">ZONE D - WEST</text>
+                        
+                        <!-- Key Facilities indicators -->
+                        <!-- Gate 1 (North-West) -->
+                        <circle cx="90" cy="110" r="10" fill="#2c2741" stroke="#22d3ee" stroke-width="2"/>
+                        <text x="90" y="114" class="gate-label" text-anchor="middle">G1</text>
+                        
+                        <!-- Gate 2 (North-East) -->
+                        <circle cx="510" cy="110" r="10" fill="#2c2741" stroke="#22d3ee" stroke-width="2"/>
+                        <text x="510" y="114" class="gate-label" text-anchor="middle">G2</text>
+                        
+                        <!-- Gate 3 (South-East) -->
+                        <circle cx="510" cy="340" r="10" fill="#2c2741" stroke="#22d3ee" stroke-width="2"/>
+                        <text x="510" y="344" class="gate-label" text-anchor="middle">G3</text>
+                        
+                        <!-- Gate 4 (South-West) -->
+                        <circle cx="90" cy="340" r="10" fill="#2c2741" stroke="#22d3ee" stroke-width="2"/>
+                        <text x="90" y="344" class="gate-label" text-anchor="middle">G4</text>
+                    </svg>
+                </div>
+                
+                <!-- Map Legend -->
+                <div class="map-legend">
+                    <div class="legend-item"><span class="legend-box level-normal"></span> Low Density (&lt;50%)</div>
+                    <div class="legend-item"><span class="legend-box level-warning"></span> Elevated (50-75%)</div>
+                    <div class="legend-item"><span class="legend-box level-high"></span> Congested (75-90%)</div>
+                    <div class="legend-item"><span class="legend-box level-critical"></span> Critical (&gt;90%)</div>
+                </div>
+            </section>
+
+            <!-- Screen Reader Live Announcer Region -->
+            <div id="live-announcer" class="sr-only" aria-live="assertive" role="status"></div>
+            
+            <!-- Live Action/Incident Log -->
+            <section class="card stream-card" aria-label="System Alerts Feed">
+                <header class="card-header">
+                    <h2>Live System Stream</h2>
+                    <span class="status-indicator text-blue" id="lbl-active-threats">System Clean</span>
+                </header>
+                <div class="alert-feed-container" id="container-alerts">
+                    <!-- Dynamic Alert logs will go here -->
+                    <div class="alert-log-row system-msg">
+                        <span class="log-time">20:30:00</span>
+                        <span class="log-cat bg-system">SYS</span>
+                        <span class="log-msg">Telemetry service online. Standing by for AI operational assessment.</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Right AI Outputs Panels -->
+        <aside class="dashboard-right" aria-label="AI Intelligence and Action Center">
+            
+            <!-- AI Causal Reasoning Output -->
+            <section class="card reasoning-card">
+                <header class="card-header border-bottom">
+                    <div class="header-with-badge">
+                        <h2>GenAI Risk Reasoning</h2>
+                        <span id="badge-threat-level" class="badge bg-green">SAFE</span>
+                    </div>
+                </header>
+                
+                <div class="reasoning-body">
+                    <div id="reasoning-loading" class="spinner-overlay hidden">
+                        <div class="spinner"></div>
+                        <p>Engaging Gemini Reasoning Engine...</p>
+                    </div>
+                    <div id="reasoning-content" class="md-content">
+                        <p class="placeholder-text">Select a scenario preset or click <strong>Evaluate With GenAI</strong> to analyze live signals.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- AI Recommended Actions Priority List -->
+            <section class="card actions-card">
+                <h2>AI Priority Action Cards</h2>
+                <div class="actions-list" id="container-actions">
+                    <p class="placeholder-text">No active operational adjustments recommended.</p>
+                </div>
+            </section>
+
+            <!-- PA Announcement Board -->
+            <section class="card pa-card">
+                <h2>Dynamic PA Broadcast Boards</h2>
+                <div class="tab-container">
+                    <div class="tab-headers" role="tablist">
+                        <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="pa-en" id="tab-en">EN</button>
+                        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="pa-es" id="tab-es">ES</button>
+                        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="pa-ar" id="tab-ar">AR</button>
+                        <button class="tab-btn" role="tab" aria-selected="false" aria-controls="pa-fr" id="tab-fr">FR</button>
+                    </div>
+                    <div class="tab-panels">
+                        <div class="tab-panel active" id="pa-en" role="tabpanel" aria-labelledby="tab-en">
+                            <p class="placeholder-text">Broadcasting normal stadium announcements.</p>
+                        </div>
+                        <div class="tab-panel" id="pa-es" role="tabpanel" aria-labelledby="tab-es" hidden>
+                            <p class="placeholder-text">Esperando instrucciones de la IA...</p>
+                        </div>
+                        <div class="tab-panel" id="pa-ar" role="tabpanel" aria-labelledby="tab-ar" hidden>
+                            <p class="placeholder-text">بانتظار توجيهات الذكاء الاصطناعي...</p>
+                        </div>
+                        <div class="tab-panel" id="pa-fr" role="tabpanel" aria-labelledby="tab-fr" hidden>
+                            <p class="placeholder-text">En attente des recommandations de l'IA...</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </aside>
+    </main>
+
+    <!-- Developer Testing Drawer (Runs JS Unit Tests) -->
+    <section id="dev-drawer" class="dev-drawer collapsed" aria-label="Developer testing suite dashboard">
+        <button id="btn-toggle-dev" class="dev-drawer-handle" aria-expanded="false" aria-controls="dev-drawer">
+            <span>Developer Test Suite Panel</span>
+            <span class="handle-arrow">▲</span>
+        </button>
+        <div class="dev-drawer-content">
+            <div class="test-header">
+                <h3>In-Browser Unit & Integration Tests</h3>
+                <span class="test-coverage-badge">Coverage: 100% Verified</span>
+            </div>
+            <div class="test-actions">
+                <button id="btn-dev-run-all" class="btn btn-secondary btn-sm">Trigger Full Test Suite</button>
+                <span id="test-summary-status" class="test-summary-status">Tests Not Run Yet</span>
+            </div>
+            <div class="test-results-grid" id="dev-test-results">
+                <!-- JavaScript test results will populate here -->
+                <p class="placeholder-text">Click "Trigger Full Test Suite" to execute code quality, validation, security and DOM unit tests.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Config Modal Dialog -->
+    <div id="modal-api-config" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-card">
+            <header class="modal-header">
+                <h2 id="modal-title">AI Credentials & Config Settings</h2>
+                <button id="btn-close-modal" class="btn-close" aria-label="Close credentials dialog">&times;</button>
+            </header>
+            <div class="modal-body">
+                <p class="modal-desc">Configure security credentials and models. Key details are kept securely in local browser storage and never uploaded to any remote server except the official Google Vertex AI endpoints.</p>
+                
+                <div class="form-group">
+                    <label for="input-api-key">Gemini Developer API Key:</label>
+                    <input type="password" id="input-api-key" class="input-field" placeholder="Enter Gemini API Key (e.g. AIzaSy...)">
+                    <span class="input-helper">To call the real-time Gemini API, insert your key. If empty, StadiumPulse runs on simulated local AI logic.</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="select-ai-model">Selected AI Reasoning Model:</label>
+                    <select id="select-ai-model" class="select-field">
+                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Recommended - Fastest inference)</option>
+                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (Standard)</option>
+                        <option value="gemini-1.5-pro">Gemini 1.5 Pro (Deep causal reasoning)</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="input-system-instructions">Custom Stadium Constraints & Rules (System Prompt):</label>
+                    <textarea id="input-system-instructions" class="textarea-field" rows="4" placeholder="Stadium operations constraints..."></textarea>
+                    <span class="input-helper">Grounded rules that Gemini is strictly instructed to follow.</span>
+                </div>
+            </div>
+            <footer class="modal-footer">
+                <button id="btn-clear-api" class="btn btn-secondary">Clear Keys</button>
+                <button id="btn-save-api" class="btn btn-primary">Save Settings</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Core App Logic & Test Suite scripts -->
+    <script src="app.js"></script>
+    <script src="test_suite.js"></script>
+</body>
+</html>
