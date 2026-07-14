@@ -217,6 +217,29 @@
                         <!-- Gate 4 (South-West) -->
                         <circle cx="90" cy="340" r="10" fill="#2c2741" stroke="#22d3ee" stroke-width="2"/>
                         <text x="90" y="344" class="gate-label" text-anchor="middle">G4</text>
+
+                        <!-- Egress/Evacuation Paths (Visualizer) -->
+                        <path id="path-north-g1" class="egress-path" d="M 300 130 Q 180 100 90 120" fill="none"/>
+                        <path id="path-north-g2" class="egress-path" d="M 300 130 Q 420 100 510 120" fill="none"/>
+                        <path id="path-east-g2" class="egress-path" d="M 420 230 Q 480 180 510 120" fill="none"/>
+                        <path id="path-east-g3" class="egress-path" d="M 420 230 Q 480 280 510 330" fill="none"/>
+                        <path id="path-south-g3" class="egress-path" d="M 300 320 Q 420 350 510 330" fill="none"/>
+                        <path id="path-south-g4" class="egress-path" d="M 300 320 Q 180 350 90 330" fill="none"/>
+                        <path id="path-west-g4" class="egress-path" d="M 180 230 Q 120 280 90 330" fill="none"/>
+                        <path id="path-west-g1" class="egress-path" d="M 180 230 Q 120 180 90 120" fill="none"/>
+
+                        <!-- Dispatchable Staff/Medics -->
+                        <circle id="staff-dot-s1" cx="280" cy="210" r="8" fill="#3b82f6" stroke="#ffffff" stroke-width="1.5" style="transition: cx 1s ease, cy 1s ease;"/>
+                        <text id="staff-text-s1" x="280" y="213" fill="#ffffff" font-size="7px" font-weight="bold" text-anchor="middle" style="transition: x 1s ease, y 1s ease; pointer-events:none;">S1</text>
+
+                        <circle id="staff-dot-s2" cx="320" cy="210" r="8" fill="#3b82f6" stroke="#ffffff" stroke-width="1.5" style="transition: cx 1s ease, cy 1s ease;"/>
+                        <text id="staff-text-s2" x="320" y="213" fill="#ffffff" font-size="7px" font-weight="bold" text-anchor="middle" style="transition: x 1s ease, y 1s ease; pointer-events:none;">S2</text>
+
+                        <circle id="medic-dot-m1" cx="280" cy="240" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="1.5" style="transition: cx 1s ease, cy 1s ease;"/>
+                        <text id="medic-text-m1" x="280" y="243" fill="#ffffff" font-size="7px" font-weight="bold" text-anchor="middle" style="transition: x 1s ease, y 1s ease; pointer-events:none;">M1</text>
+
+                        <circle id="medic-dot-m2" cx="320" cy="240" r="8" fill="#ef4444" stroke="#ffffff" stroke-width="1.5" style="transition: cx 1s ease, cy 1s ease;"/>
+                        <text id="medic-text-m2" x="320" y="243" fill="#ffffff" font-size="7px" font-weight="bold" text-anchor="middle" style="transition: x 1s ease, y 1s ease; pointer-events:none;">M2</text>
                     </svg>
                 </div>
                 
@@ -232,6 +255,40 @@
             <!-- Screen Reader Live Announcer Region -->
             <div id="live-announcer" class="sr-only" aria-live="assertive" role="status"></div>
             
+            <!-- Social & Noise Sentiment Monitor -->
+            <section class="card sentiment-card" aria-label="Social & Noise Sensor Monitor">
+                <header class="card-header">
+                    <h2>Live Crowd Vibe & Noise Sensors</h2>
+                    <div class="db-status-container">
+                        <span class="sensor-label">Ambient Noise:</span>
+                        <span id="lbl-decibel-value" class="db-value text-blue">82 dB</span>
+                    </div>
+                </header>
+                <div class="sentiment-grid">
+                    <!-- Decibel Visual Meter -->
+                    <div class="db-meter-wrapper">
+                        <div class="db-meter-track">
+                            <div id="db-meter-fill" class="db-meter-fill" style="width: 60%;"></div>
+                        </div>
+                        <div class="db-labels">
+                            <span>0 dB (Silent)</span>
+                            <span>90 dB (High Congestion)</span>
+                            <span>120 dB (Critical Outcry)</span>
+                        </div>
+                    </div>
+                    <!-- Social Media Feed Simulation -->
+                    <div class="social-feed-wrapper">
+                        <h3>Simulated Fan Social Stream (#WorldCup2026)</h3>
+                        <div id="social-tweets-container" class="tweets-container">
+                            <div class="tweet-row">
+                                <span class="tweet-user">@WC_Fan2026:</span>
+                                <span class="tweet-text">Lusail stadium facilities are clean. Great experience so far!</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
             <!-- Live Action/Incident Log -->
             <section class="card stream-card" aria-label="System Alerts Feed">
                 <header class="card-header">

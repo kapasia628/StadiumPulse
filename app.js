@@ -1,14 +1,16 @@
 /**
  * StadiumPulse AI — Core Application Logic
  * Implements telemetry management, preset scenarios, Gemini AI API integration,
- * dynamic interactive SVG map colors, and accessible state controls.
+ * dynamic interactive SVG map colors, accessible state controls,
+ * simulated social sentiment monitor, animated decibel levels, egress path visuals,
+ * and automated staff dot dispatches.
  */
 
 // Global State
 const state = {
     apiKey: localStorage.getItem('stadiumpulse_api_key') || '',
     selectedModel: localStorage.getItem('stadiumpulse_model') || 'gemini-2.5-flash',
-    systemInstructions: localStorage.getItem('stadiumpulse_system') || `You are StadiumPulse AI, an automated safety reasoning engine for a FIFA World Cup 2026 stadium control room. Correlate crowd density, heat index, and infrastructure status to assess risk and generate operational actions and multilingual alerts. Output JSON strictly matching the schema.`,
+    systemInstructions: localStorage.getItem('stadiumpulse_system') || `You are StadiumPulse AI, an automated safety reasoning engine for a FIFA World Cup 2026 stadium control room. Correlate crowd density, heat index, gate inflow rate, decibel level, and social sentiment feed to assess risk and generate operational actions and multilingual alerts. Output JSON strictly matching the schema.`,
     
     // Live Telemetry
     telemetry: {
@@ -19,7 +21,11 @@ const state = {
         temp: 32,
         gateFlow: 120,
         hydration: 'operational', // 'operational' | 'low-water' | 'offline'
-        canopy: 'open' // 'open' | 'closed'
+        canopy: 'open', // 'open' | 'closed'
+        decibels: 82,
+        tweets: [
+            { user: "@WC_Fan2026", text: "Lusail stadium facilities are clean. Great experience so far!" }
+        ]
     },
     
     // Active Scenario
@@ -36,7 +42,13 @@ const presets = {
         temp: 24,
         gateFlow: 100,
         hydration: 'operational',
-        canopy: 'open'
+        canopy: 'open',
+        decibels: 80,
+        tweets: [
+            { user: "@StadFan", text: "Lusail iconic pitch looks flawless today! #WorldCup2026" },
+            { user: "@FIFA_Life", text: "Entering through Gate 2 was super fast, clean stadium." },
+            { user: "@TravelGlobe", text: "Great weather here, 24C is perfect. #Lusail" }
+        ]
     },
     'gate-congestion': {
         densityNorth: 95,
@@ -46,7 +58,13 @@ const presets = {
         temp: 29,
         gateFlow: 780,
         hydration: 'operational',
-        canopy: 'open'
+        canopy: 'open',
+        decibels: 96,
+        tweets: [
+            { user: "@Gate1Crush", text: "Gate 1 is a nightmare. Zero ticketing flow!" },
+            { user: "@MetLife_Safety", text: "Stuck in a massive queue near Zone A. Help!" },
+            { user: "@WorldCupStad", text: "Gate inflow rate is insane, close to 800/min. Stewards redirecting?" }
+        ]
     },
     'heatwave': {
         densityNorth: 85,
@@ -56,7 +74,13 @@ const presets = {
         temp: 42,
         gateFlow: 150,
         hydration: 'low-water',
-        canopy: 'open'
+        canopy: 'open',
+        decibels: 92,
+        tweets: [
+            { user: "@SunBurnt", text: "Retractable shade canopy is still open at 42C? Boiling in Zone B!" },
+            { user: "@WaterShortage", text: "Hydration terminals in South Concourse are running dry!" },
+            { user: "@ConcourseMigration", text: "Everyone is running into the shaded corridors to escape the heat." }
+        ]
     },
     'evac': {
         densityNorth: 95,
@@ -66,7 +90,13 @@ const presets = {
         temp: 22,
         gateFlow: 50,
         hydration: 'operational',
-        canopy: 'open'
+        canopy: 'open',
+        decibels: 104,
+        tweets: [
+            { user: "@EvacuationAlarm", text: "Safety alarms going off in Zone A! Heading to exits." },
+            { user: "@StadiumSteward", text: "Opening all bypass egress lanes to G1 and G4." },
+            { user: "@Qatar2026", text: "Egress paths clear. Follow the green arrows!" }
+        ]
     }
 };
 
@@ -98,6 +128,31 @@ const el = {
     zoneSouth: document.getElementById('zone-path-south'),
     zoneWest: document.getElementById('zone-path-west'),
     
+    // Egress Paths
+    pathNorthG1: document.getElementById('path-north-g1'),
+    pathNorthG2: document.getElementById('path-north-g2'),
+    pathEastG2: document.getElementById('path-east-g2'),
+    pathEastG3: document.getElementById('path-east-g3'),
+    pathSouthG3: document.getElementById('path-south-g3'),
+    pathSouthG4: document.getElementById('path-south-g4'),
+    pathWestG4: document.getElementById('path-west-g4'),
+    pathWestG1: document.getElementById('path-west-g1'),
+
+    // Staff Dispatch Dots
+    dotS1: document.getElementById('staff-dot-s1'),
+    textS1: document.getElementById('staff-text-s1'),
+    dotS2: document.getElementById('staff-dot-s2'),
+    textS2: document.getElementById('staff-text-s2'),
+    dotM1: document.getElementById('medic-dot-m1'),
+    textM1: document.getElementById('medic-text-m1'),
+    dotM2: document.getElementById('medic-dot-m2'),
+    textM2: document.getElementById('medic-text-m2'),
+
+    // Sentiment Panel Elements
+    lblDecibelValue: document.getElementById('lbl-decibel-value'),
+    dbMeterFill: document.getElementById('db-meter-fill'),
+    tweetsContainer: document.getElementById('social-tweets-container'),
+
     // Outputs
     badgeThreatLevel: document.getElementById('badge-threat-level'),
     reasoningContent: document.getElementById('reasoning-content'),
@@ -258,13 +313,18 @@ function setupEventListeners() {
 // Save/Load Local State helpers
 function loadConfiguration() {
     if (!state.systemInstructions) {
-        state.systemInstructions = `You are StadiumPulse AI, an automated safety reasoning engine for a FIFA World Cup 2026 stadium control room. Correlate crowd density, heat index, and infrastructure status to assess risk and generate operational actions and multilingual alerts. Output JSON strictly matching the schema.`;
+        state.systemInstructions = `You are StadiumPulse AI, an automated safety reasoning engine for a FIFA World Cup 2026 stadium control room. Correlate crowd density, heat index, gate inflow rate, decibel level, and social sentiment feed to assess risk and generate operational actions and multilingual alerts. Output JSON strictly matching the schema.`;
     }
 }
 
 function handleSliderChange(key, value, displayEl, unit) {
     state.telemetry[key] = parseInt(value, 10);
     displayEl.textContent = value + unit;
+    
+    // Auto-calculate dynamic decibels based on density & temp to simulate sensor integration
+    const maxDensity = Math.max(state.telemetry.densityNorth, state.telemetry.densityEast, state.telemetry.densitySouth, state.telemetry.densityWest);
+    state.telemetry.decibels = Math.min(120, Math.max(70, 70 + Math.round((maxDensity - 30) * 0.4) + Math.round((state.telemetry.gateFlow) * 0.02)));
+    
     state.activePreset = 'custom';
     removePresetHighlights();
     updateMapVisuals();
@@ -281,7 +341,7 @@ function removePresetHighlights() {
 function loadPreset(presetName) {
     if (!presets[presetName]) return;
     state.activePreset = presetName;
-    state.telemetry = { ...presets[presetName] };
+    state.telemetry = { ...state.telemetry, ...presets[presetName] };
     syncTelemetryInputs();
     updateMapVisuals();
     runScenarioLogic();
@@ -465,6 +525,7 @@ async function fetchGeminiReasoning() {
 
 // Ground prompt inputs safely with active telemetry (Grounded State Design Pattern)
 function generateGroundedPrompt() {
+    const tweetTexts = state.telemetry.tweets.map(t => `${t.user}: "${t.text}"`).join(' | ');
     return `Live Stadium Telemetry Snapshot:
 - Zone A (North Concourse) Crowd Density: ${state.telemetry.densityNorth}%
 - Zone B (East Seating) Crowd Density: ${state.telemetry.densityEast}%
@@ -472,8 +533,10 @@ function generateGroundedPrompt() {
 - Zone D (West Seating) Crowd Density: ${state.telemetry.densityWest}%
 - Ambient Heat Index: ${state.telemetry.temp}°C
 - Gate Inflow Rate: ${state.telemetry.gateFlow} fans/min
+- Decibel Level Meter: ${state.telemetry.decibels} dB
 - Hydration Station Infrastructure: ${state.telemetry.hydration}
 - Retractable Shade Canopy Status: ${state.telemetry.canopy}
+- Live Social Media Posts: ${tweetTexts}
 
 Analyze these compound risk vectors. Identify if thermal levels plus crowd densities create high congestions in shade concourses. If density exceeds 90% in any zone, risk level must be at least HIGH. If heat index is above 40°C and canopy is open, risk is CRITICAL.
 Provide operational adjustments and multilingual alerts. Output strict JSON layout.`;
@@ -487,7 +550,7 @@ function getLocalSimulatedReasoning() {
     if (t.densityNorth < 60 && t.densityEast < 60 && t.densitySouth < 60 && t.densityWest < 60 && t.temp < 35 && t.gateFlow < 300 && t.hydration === 'operational') {
         return {
             riskLevel: "SAFE",
-            causalAnalysis: "The stadium exhibits balanced crowd loads across all quadrants. Thermal index and gateway inflows are within operational safety thresholds.",
+            causalAnalysis: "The stadium exhibits balanced crowd loads across all quadrants. Thermal index, gate entry lines, decibels (80 dB), and sentiment feeds are fully stable.",
             recommendations: [
                 { priority: 3, action: "Maintain routine gate entry checks and concession services.", targetZone: "All Gates" }
             ],
@@ -504,7 +567,7 @@ function getLocalSimulatedReasoning() {
     if (t.densityNorth >= 80 && t.gateFlow > 500) {
         return {
             riskLevel: "HIGH",
-            causalAnalysis: `Severe crowd congestion detected at Zone A (North Concourse) reaching ${t.densityNorth}% density, fueled by a high gate inflow rate of ${t.gateFlow} fans/min. If not mitigated, entry lanes face crushing hazards.`,
+            causalAnalysis: `Severe crowd congestion detected at Zone A (North Concourse) reaching ${t.densityNorth}% density, fueled by a high gate inflow rate of ${t.gateFlow} fans/min. Noise levels hit ${t.decibels} dB with fans tweeting about crushing lines at Gate 1.`,
             recommendations: [
                 { priority: 1, action: "Divert incoming crowd from Gate 1 to Gate 2.", targetZone: "Gate 1 (North-West)" },
                 { priority: 2, action: "Open auxiliary bypass lanes to speed up ticketing checks.", targetZone: "Zone A" }
@@ -522,7 +585,7 @@ function getLocalSimulatedReasoning() {
     if (t.temp >= 38 && t.canopy === 'open') {
         return {
             riskLevel: "CRITICAL",
-            causalAnalysis: `Ambient Heat Index is at a dangerous ${t.temp}°C while the retractable shade canopy is open. Fans are migrating en-masse from exposed seats (Zone B and D) into shaded concourses (Zone A and C), causing critical localized densities (A: ${t.densityNorth}%, C: ${t.densitySouth}%). Hydration limits are ${t.hydration}. This compounding state presents severe heat exhaustion and stampede vectors.`,
+            causalAnalysis: `Ambient Heat Index is at a dangerous ${t.temp}°C while the retractable shade canopy is open. Fans are migrating en-masse from exposed seats (Zone B and D) into shaded concourses (Zone A and C), causing critical localized densities (A: ${t.densityNorth}%, C: ${t.densitySouth}%). Hydration status is ${t.hydration} and outcry levels reach ${t.decibels} dB.`,
             recommendations: [
                 { priority: 1, action: "Deploy emergency shade: CLOSE the retractable canopy immediately.", targetZone: "Canopy" },
                 { priority: 2, action: "Activate supplementary water distribution points in shaded concourses.", targetZone: "Zones A and C" },
@@ -541,7 +604,7 @@ function getLocalSimulatedReasoning() {
     if (t.densityNorth >= 90 || t.densitySouth >= 90) {
         return {
             riskLevel: "CRITICAL",
-            causalAnalysis: `Critical density thresholds crossed in main stadium concourses (Zone A: ${t.densityNorth}%, Zone C: ${t.densitySouth}%). Overcrowding creates immediate egress bottlenecks.`,
+            causalAnalysis: `Critical density thresholds crossed in main stadium concourses (Zone A: ${t.densityNorth}%, Zone C: ${t.densitySouth}%). Overcrowding creates immediate egress bottlenecks and noise levels peak at ${t.decibels} dB.`,
             recommendations: [
                 { priority: 1, action: "Open all safety egress gates (G1-G4) to full width.", targetZone: "Egress Gates" },
                 { priority: 2, action: "De-escalate gate inflow immediately.", targetZone: "All Entrances" }
@@ -648,7 +711,34 @@ function renderReasoningOutput(data) {
     pFr.textContent = data.multilingualAlerts.fr;
     el.tabPanelFr.appendChild(pFr);
 
-    // 5. Add dynamic logging to alerts feed based on risk
+    // 5. Update Decibel indicators and Vibe Meters
+    el.lblDecibelValue.textContent = `${state.telemetry.decibels} dB`;
+    const percentage = Math.min(100, Math.round((state.telemetry.decibels / 120) * 100));
+    el.dbMeterFill.style.width = `${percentage}%`;
+
+    // 6. Update tweets container
+    el.tweetsContainer.innerHTML = '';
+    state.telemetry.tweets.forEach(tweet => {
+        const row = document.createElement('div');
+        row.className = 'tweet-row';
+        
+        const user = document.createElement('span');
+        user.className = 'tweet-user';
+        user.textContent = tweet.user + ':';
+        
+        const text = document.createElement('span');
+        text.className = 'tweet-text';
+        text.textContent = tweet.text;
+        
+        row.appendChild(user);
+        row.appendChild(text);
+        el.tweetsContainer.appendChild(row);
+    });
+
+    // 7. Update Egress visualizer path indicators and animate staff
+    updateEgressRoutesAndStaffDispatches(data);
+
+    // 8. Add dynamic logging to alerts feed based on risk
     const time = new Date().toTimeString().split(' ')[0];
     let cat = 'AI';
     let catClass = 'bg-ai';
@@ -665,6 +755,77 @@ function renderReasoningOutput(data) {
     }
     
     addAlertLogRow(time, cat, catClass, rowClass, `AI assessed risk: ${data.riskLevel}. Primary issue: ${data.recommendations[0]?.action || 'None'}`);
+}
+
+function updateEgressRoutesAndStaffDispatches(data) {
+    // Clear all egress routes
+    const paths = [el.pathNorthG1, el.pathNorthG2, el.pathEastG2, el.pathEastG3, el.pathSouthG3, el.pathSouthG4, el.pathWestG4, el.pathWestG1];
+    paths.forEach(p => { if (p) p.classList.remove('active'); });
+
+    // Baseline coordinates for Staff and Medics
+    let s1 = { x: 280, y: 210 };
+    let s2 = { x: 320, y: 210 };
+    let m1 = { x: 280, y: 240 };
+    let m2 = { x: 320, y: 240 };
+
+    if (data.riskLevel === 'HIGH' || data.riskLevel === 'CRITICAL') {
+        const t = state.telemetry;
+
+        // If Zone A (North) is high density/congested
+        if (t.densityNorth >= 75) {
+            // Activate North exit routes to G1 and G2
+            if (el.pathNorthG1) el.pathNorthG1.classList.add('active');
+            if (el.pathNorthG2) el.pathNorthG2.classList.add('active');
+
+            // Dispatch S1 and S2 to North Concourse
+            s1 = { x: 220, y: 110 };
+            s2 = { x: 380, y: 110 };
+        }
+
+        // If Zone C (South) is high density/congested
+        if (t.densitySouth >= 75) {
+            // Activate South exit routes to G3 and G4
+            if (el.pathSouthG3) el.pathSouthG3.classList.add('active');
+            if (el.pathSouthG4) el.pathSouthG4.classList.add('active');
+
+            // Dispatch Medic M1 and M2 to South Concourse
+            m1 = { x: 220, y: 340 };
+            m2 = { x: 380, y: 340 };
+        }
+
+        // If Zone B (East) is congested
+        if (t.densityEast >= 75) {
+            if (el.pathEastG2) el.pathEastG2.classList.add('active');
+            if (el.pathEastG3) el.pathEastG3.classList.add('active');
+
+            // Dispatch S2 to the East
+            s2 = { x: 480, y: 220 };
+        }
+
+        // If Zone D (West) is congested
+        if (t.densityWest >= 75) {
+            if (el.pathWestG1) el.pathWestG1.classList.add('active');
+            if (el.pathWestG4) el.pathWestG4.classList.add('active');
+
+            // Dispatch S1 to the West
+            s1 = { x: 120, y: 220 };
+        }
+    }
+
+    // Set SVG attributes with smooth CSS Transitions
+    setDotCoordinates(el.dotS1, el.textS1, s1.x, s1.y);
+    setDotCoordinates(el.dotS2, el.textS2, s2.x, s2.y);
+    setDotCoordinates(el.dotM1, el.textM1, m1.x, m1.y);
+    setDotCoordinates(el.dotM2, el.textM2, m2.x, m2.y);
+}
+
+function setDotCoordinates(dotEl, textEl, x, y) {
+    if (dotEl && textEl) {
+        dotEl.setAttribute('cx', x);
+        dotEl.setAttribute('cy', y);
+        textEl.setAttribute('x', x);
+        textEl.setAttribute('y', y + 3);
+    }
 }
 
 function renderErrorState(errorMessage) {

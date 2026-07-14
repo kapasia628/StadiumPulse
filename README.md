@@ -2,7 +2,7 @@
 
 **GenAI-powered crowd control and heat index reasoning layer for stadium operations control rooms.**
 
-Developed for **FIFA World Cup 2026** venues, StadiumPulse AI continuously monitors multi-signal telemetry (crowd density, gate inflow rates, ambient heat index, hydration infrastructure, shade) to predict and mitigate high-hazard situations before they occur. It utilizes **Google Gemini (Gemini 2.5 Flash)** to generate real-time operational action cards and multilingual PA announcements.
+Developed for **FIFA World Cup 2026** venues, StadiumPulse AI continuously monitors multi-signal telemetry (crowd density, gate inflow rates, ambient heat index, decibels, social sentiments, hydration infrastructure, shade) to predict and mitigate high-hazard situations before they occur. It utilizes **Google Gemini (Gemini 2.5 Flash)** to generate real-time operational action cards and multilingual PA announcements.
 
 ---
 
@@ -49,16 +49,18 @@ An if/else rule-based system cannot:
 
 ---
 
-## 🌟 Key Features
+## 🌟 Unique Advanced Features
 
-1. **Interactive SVG Zone Map:** Stadium quadrants change colors in real time based on density (Normal <50%, Elevated 50-75%, Congested 75-90%, Critical >90%). Clicks focus keyboard handlers directly onto corresponding sliders.
-2. **Preset Scenarios:** Load standard profiles like *Gate Congestion*, *Mid-Match Heatwave*, and *Evacuation Emergency* to view AI responses instantly.
-3. **Security (Zero Hardcoded Keys):** API keys are saved securely in browser-level `localStorage` and sent only to the official Google Vertex AI endpoints.
-4. **Accessibility (WCAG 2.1 AA):**
+1. **Dynamic Egress Path Visualizer:** Blinking neon-cyan dashed lines flow dynamically from congested concourses (>75%) to the nearest safe gate to direct exit routes.
+2. **Social & Noise Sentiment Monitor:** A live crowd vibe panel containing a graphic decibel meter and a simulated social media stream. Simulated tweets are read directly by Gemini to assist reasoning.
+3. **AI Staff & Medic Dispatcher:** S1, S2 (Staff) and M1, M2 (Medics) displayed as circular map badges glide smoothly (via CSS transitions) directly to critical risk zones when dispatched by AI recommendation logic.
+4. **Interactive SVG Zone Map:** Stadium quadrants change colors in real time based on density (Normal <50%, Elevated 50-75%, Congested 75-90%, Critical >90%).
+5. **Security (Zero Hardcoded Keys):** API keys are saved securely in browser-level `localStorage` and sent only to the official Google Vertex AI endpoints.
+6. **Accessibility (WCAG 2.1 AA):**
    - High-contrast colors.
    - Screen-reader compatible announcement logs via `aria-live="assertive"`.
    - Complete keyboard navigability (`:focus-visible` outlines, focus triggers, and skip navigation links).
-5. **Robust Test Coverage:**
+7. **Robust Test Coverage:**
    - In-browser unit tests verifying state logic, sanitizations, and preset mappings.
    - Python unit testing suite demonstrating server-side validation configurations.
 

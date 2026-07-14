@@ -227,6 +227,50 @@ runner.addTest("Credentials stored locally and isolated", () => {
     el.btnClearApi.click();
 });
 
+// Test 7: Decibel and Vibe Sensor scaling test
+runner.addTest("Decibel level scaling based on telemetry density", () => {
+    // Modify north density and check decibels update
+    handleSliderChange('densityNorth', 95, el.valDensityNorth, '%');
+    if (state.telemetry.decibels < 90) {
+        throw new Error("Decibels failed to scale up during high density simulation");
+    }
+});
+
+// Test 8: Animated Egress path state active updates
+runner.addTest("Egress path class activations in warning states", () => {
+    const mockOutput = {
+        riskLevel: "CRITICAL",
+        causalAnalysis: "Test causal analysis",
+        recommendations: [
+            { priority: 1, action: "Divert crowd", targetZone: "Gate 1" }
+        ],
+        multilingualAlerts: { en: "Alert", es: "Alerta", ar: "تنبيه", fr: "Alerte" }
+    };
+    
+    // Trigger render output and verify North path activation
+    state.telemetry.densityNorth = 95; // force high north density
+    renderReasoningOutput(mockOutput);
+    
+    if (!el.pathNorthG1.classList.contains('active')) {
+        throw new Error("Egress path north failed to activate during critical concourse congestion");
+    }
+});
+
+// Test 9: Staff & Medic dispatch animation calculations
+runner.addTest("Staff coordinates shift during dispatches", () => {
+    // Assert staff dot moves closer to North Concourse (Zone A) when density is high
+    const xS1 = parseInt(el.dotS1.getAttribute('cx'), 10);
+    const yS1 = parseInt(el.dotS1.getAttribute('cy'), 10);
+    
+    if (xS1 !== 220 || yS1 !== 110) {
+        throw new Error(`Staff 1 dot coordinate mismatch. Expected (220, 110) during North dispatch, got (${xS1}, ${yS1})`);
+    }
+    
+    // Clean up: reset to normal preset
+    loadPreset('normal');
+});
+
+
 // Bind triggers to developer panel buttons
 window.addEventListener('DOMContentLoaded', () => {
     const btnRunAll = document.getElementById('btn-dev-run-all');

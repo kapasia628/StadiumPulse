@@ -1128,3 +1128,139 @@ body {
         grid-row: 3;
     }
 }
+
+/* Egress Animations & Paths */
+.egress-path {
+    stroke: #22d3ee;
+    stroke-width: 4px;
+    stroke-dasharray: 8 6;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--transition-normal);
+}
+
+.egress-path.active {
+    opacity: 0.9;
+    animation: flow-line 0.8s infinite linear;
+}
+
+@keyframes flow-line {
+    to {
+        stroke-dashoffset: -28;
+    }
+}
+
+/* Dispatch Dots animations */
+.dispatch-dot {
+    filter: drop-shadow(0 0 4px rgba(255,255,255,0.3));
+}
+
+/* Sentiment Monitor Card Styles */
+.sentiment-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.db-status-container {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+}
+
+.sensor-label {
+    color: var(--text-muted);
+}
+
+.db-value {
+    font-weight: 700;
+}
+
+.sentiment-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 20px;
+    margin-top: 5px;
+}
+
+.db-meter-wrapper {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    justify-content: center;
+}
+
+.db-meter-track {
+    background-color: #1a1726;
+    height: 14px;
+    border-radius: 7px;
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.db-meter-fill {
+    height: 100%;
+    background: linear-gradient(to right, var(--color-normal), var(--color-warning), var(--color-critical));
+    transition: width var(--transition-normal);
+}
+
+.db-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.65rem;
+    color: var(--text-muted);
+}
+
+.social-feed-wrapper {
+    border-left: 1px solid var(--border-color);
+    padding-left: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    height: 110px;
+}
+
+.social-feed-wrapper h3 {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-main);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+}
+
+.tweets-container {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+    flex-grow: 1;
+    padding-right: 4px;
+}
+
+.tweet-row {
+    background-color: rgba(255, 255, 255, 0.02);
+    border: 1px solid var(--border-color);
+    padding: 6px 10px;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    display: flex;
+    gap: 6px;
+    animation: tweet-fade-in 0.3s ease;
+}
+
+@keyframes tweet-fade-in {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.tweet-user {
+    color: var(--color-blue);
+    font-weight: 700;
+    flex-shrink: 0;
+}
+
+.tweet-text {
+    color: var(--text-main);
+    word-break: break-word;
+}
