@@ -30,6 +30,11 @@
         </div>
         
         <div class="header-actions">
+            <!-- Engine Status Badge -->
+            <div id="ai-engine-status" class="engine-status-badge simulated" aria-live="polite">
+                <span class="status-dot"></span>
+                <span class="status-text">Simulated AI Mode</span>
+            </div>
 
             
             <button id="btn-api-config" class="btn btn-secondary" aria-haspopup="dialog" aria-controls="modal-api-config">
@@ -63,13 +68,13 @@
                     <button class="btn-preset active" data-preset="normal" aria-pressed="true">
                         <span class="preset-indicator normal"></span> Normal Operations
                     </button>
-                    <button class="btn-preset" data-preset="gate-congestion">
+                    <button class="btn-preset" data-preset="gate-congestion" aria-pressed="false">
                         <span class="preset-indicator warning"></span> Gate Bottleneck
                     </button>
-                    <button class="btn-preset" data-preset="heatwave">
+                    <button class="btn-preset" data-preset="heatwave" aria-pressed="false">
                         <span class="preset-indicator high"></span> Mid-Match Heatwave
                     </button>
-                    <button class="btn-preset" data-preset="evac">
+                    <button class="btn-preset" data-preset="evac" aria-pressed="false">
                         <span class="preset-indicator critical"></span> Evacuation Emergency
                     </button>
                 </div>
@@ -284,6 +289,10 @@
                                 <span class="tweet-user">@WC_Fan2026:</span>
                                 <span class="tweet-text">Lusail stadium facilities are clean. Great experience so far!</span>
                             </div>
+                        </div>
+                        <div class="add-tweet-form">
+                            <input type="text" id="input-custom-tweet" placeholder="Simulate fan tweet..." class="input-field-sm" aria-label="Simulated Tweet Text">
+                            <button id="btn-add-tweet" class="btn btn-primary btn-sm" aria-label="Post simulated tweet">Post</button>
                         </div>
                     </div>
                 </div>

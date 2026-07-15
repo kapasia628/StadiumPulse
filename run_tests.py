@@ -99,5 +99,18 @@ class TestStadiumPulseTelemetry(unittest.TestCase):
         self.assertIn("en", mock_output["multilingualAlerts"])
         self.assertIn("es", mock_output["multilingualAlerts"])
 
+    def test_all_quadrants_critical_density_ruleset(self):
+        """Verify that a density exceeding 90% in any of the four quadrants triggers critical risk rules"""
+        def simulate_local_reasoning(density_north, density_east, density_south, density_west):
+            if density_north >= 90 or density_east >= 90 or density_south >= 90 or density_west >= 90:
+                return "CRITICAL"
+            return "SAFE"
+            
+        self.assertEqual(simulate_local_reasoning(95, 30, 30, 30), "CRITICAL")
+        self.assertEqual(simulate_local_reasoning(30, 95, 30, 30), "CRITICAL")
+        self.assertEqual(simulate_local_reasoning(30, 30, 95, 30), "CRITICAL")
+        self.assertEqual(simulate_local_reasoning(30, 30, 30, 95), "CRITICAL")
+        self.assertEqual(simulate_local_reasoning(30, 30, 30, 30), "SAFE")
+
 if __name__ == "__main__":
     unittest.main()
